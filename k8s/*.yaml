@@ -1,0 +1,123 @@
+/* Kubernetes manifests */
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-app
+  labels:
+    app: enterprise-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: enterprise-app
+  template:
+    metadata:
+      labels:
+        app: enterprise-app
+    spec:
+      containers:
+      - name: enterprise-app
+        image: enterprise-app:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATABASE_URL
+          value: "postgres://user:password@postgres:5432/enterprise"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: jwt-secret
+              key: secret
+      - name: postgres
+        image: postgres:13
+        env:
+        - name: POSTGRES_USER
+          value: "user"
+        - name: POSTGRES_PASSWORD
+          value: "password"
+        - name: POSTGRES_DB
+          value: "enterprise"
+      strategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxUnavailable: 1
+          maxSurge: 1
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: enterprise-app-service
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 3000
+  selector:
+    app: enterprise-app
+
+---
+
+apiVersion: v1
+kind: Secret
+metadata:
+  name: jwt-secret
+type: Opaque
+data:
+  secret: base64EncodedSecretHere
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-app-blue
+  labels:
+    app: enterprise-app
+    version: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: enterprise-app
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: enterprise-app
+        version: blue
+    spec:
+      containers:
+      - name: enterprise-app
+        image: enterprise-app:blue
+        ports:
+        - containerPort: 3000
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enterprise-app-green
+  labels:
+    app: enterprise-app
+    version: green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: enterprise-app
+      version: green
+  template:
+    metadata:
+      labels:
+        app: enterprise-app
+        version: green
+    spec:
+      containers:
+      - name: enterprise-app
+        image: enterprise-app:green
+        ports:
+        - containerPort: 3000

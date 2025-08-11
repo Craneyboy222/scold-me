@@ -1,0 +1,14 @@
+{
+  "agent": {
+    "name": "EnterpriseAI",
+    "version": "1.0",
+    "capabilities": [
+      "natural language processing",
+      "data analysis",
+      "predictive modeling"
+    ],
+    "integrations": {
+      "api": "v1"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+loadBalancer:
+  type: application
+  instances: auto
+  healthCheck:
+    path: '/api/health'
+    intervalSeconds: 30
+    timeoutSeconds: 5
+    healthyThreshold: 2
+    unhealthyThreshold: 2
+cdn:
+  provider: aws_cloudfront
+  distribution:
+    origins:
+      - domainName: 'your-bucket.s3.amazonaws.com'
+    defaultCacheBehavior:
+      targetOriginId: 'your-bucket.s3.amazonaws.com'
+      viewerProtocolPolicy: 'redirect-to-https'
+      allowedMethods:
+        - GET
+        - HEAD
+      cachedMethods:
+        - GET
+        - HEAD
+      forwardedValues:
+        queryString: false
+        headers:
+          - 'Origin'
+  enabled: true
+autoScaling:
+  minInstances: 2
+  maxInstances: 10
+  scalingPolicy:
+    metric: cpu
+    threshold: 70
+    adjustmentType: 'ChangeInCapacity'
+    cooldown: 300
+  metrics:
+    enabled: true
+    collectionInterval: 60

@@ -1,0 +1,21 @@
+{
+  "logging": {
+    "level": "info",
+    "format": "json"
+  },
+  "security": {
+    "rateLimit": {
+      "windowMs": 15 * 60 * 1000,
+      "max": 100
+    },
+    "cors": {
+      "origin": "*"
+    }
+  },
+  "performance": {
+    "cache": {
+      "enabled": true,
+      "duration": 3600
+    }
+  }
+}

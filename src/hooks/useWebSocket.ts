@@ -1,0 +1,22 @@
+import { useState, useEffect } from 'react';
+
+export const useWebSocket = (url: string) => {
+  const [message, setMessage] = useState<string>('');
+  const [ws, setWs] = useState<WebSocket | null>(null);
+
+  useEffect(() => {
+    const socket = new WebSocket(url);
+    setWs(socket);
+
+    socket.onmessage = (event) => setMessage(event.data);
+    socket.onerror = (error) => console.error('WebSocket Error: ', error);
+
+    return () => socket.close();
+  }, [url]);
+
+  const sendMessage = (msg: string) => {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(msg);
+  };
+
+  return { message, sendMessage };
+};
